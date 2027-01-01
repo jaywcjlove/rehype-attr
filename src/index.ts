@@ -42,6 +42,8 @@ export type RehypeAttrsOptions = {
    * @default `data`
    */
   properties?: 'data' | 'string' | 'attr';
+  /** Default HAST properties by tag name, before explicit properties and comments. */
+  elements?: Record<string, Properties>;
   /**
    * Code block passing parameters
    */
@@ -62,6 +64,10 @@ const rehypeAttrs: Plugin<[RehypeAttrsOptions?], Root> = (options = {}) => {
   const { properties = 'data', codeBlockParames = true, commentStart = "<!--", commentEnd = "-->" } = options;
   return (tree) => {
     visit(tree, 'element', (node, index, parent) => {
+      const { elements } = options;
+      if (elements && Object.prototype.hasOwnProperty.call(elements, node.tagName)) {
+        node.properties = { ...elements[node.tagName], ...node.properties };
+      }
       if (codeBlockParames && node.tagName === 'pre' && node && Array.isArray(node.children) && parent && Array.isArray(parent.children) && parent.children.length > 1) {
         const firstChild = node.children[0] as Element;
         if (firstChild && firstChild.tagName === 'code' && typeof index === 'number') {
