@@ -347,6 +347,23 @@ Output:
 > Default Value: `data`  
 > Value: `data`, `string`, `attr`
 
+### `elements`
+
+Set default HAST properties by tag name, even on elements without a comment.
+
+```js
+.use(rehypeAttrs, {
+  properties: 'attr',
+  elements: {
+    p: { className: 'regularText' },
+    h1: { className: 'heading' },
+  },
+})
+```
+
+Existing element properties take precedence over these defaults. With `properties: 'attr'`, a comment can override either one.
+React renderers can read `className` directly from the tree. When you serialize the tree to HTML, it becomes `class`.
+
 ### `codeBlockParames`
 
 Code block passing parameters

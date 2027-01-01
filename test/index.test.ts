@@ -11,6 +11,29 @@ import * as utils from '../src/utils.js';
 
 const mrkStr = "<!--rehype:title=Rehype Attrs-->\n```js\nconsole.log('')\n```"
 
+describe('element defaults', () => {
+  const elements = { p: { className: 'regularText' }, h1: { title: 'Heading' } };
+  const processor = rehype().data('settings', { fragment: true }).use(rehypeAttrs, { properties: 'attr', elements });
+
+  it('stores className on the element before HTML serialization', () => {
+    const tree = processor.runSync(processor.parse('<p>text</p>'));
+    const paragraph = tree.children[0];
+    expect(paragraph.type === 'element' && paragraph.properties.className).toBe('regularText');
+    expect(processor.stringify(tree)).toEqual('<p class="regularText">text</p>');
+  });
+
+  it('applies defaults by tag, including nested elements without comments', () => {
+    expect(processor.processSync('<div><h1>Title</h1><p>Text</p></div>').toString())
+      .toEqual('<div><h1 title="Heading">Title</h1><p class="regularText">Text</p></div>');
+  });
+
+  it('keeps explicit properties and lets comments override defaults', () => {
+    expect(processor.processSync('<p class="custom">A</p><p>B</p><!--rehype:className=special-->').toString())
+      .toEqual('<p class="custom">A</p><p class="special">B</p><!--rehype:className=special-->');
+    expect(elements.p.className).toBe('regularText');
+  });
+});
+
 describe('rehype-attr type raw test case', () => {
   [
     {
