@@ -467,8 +467,8 @@ describe('rehype-attr test case', () => {
     },
     {
       title: 'options="attr" - test identifier',
-      markdown: '#### This is a title\n<!--wwww:data-bool=true',
-      expected: '<h4>This is a title</h4>\n',
+      markdown: '#### This is a title\n<!--wwww:data-bool=true-->',
+      expected: '<h4>This is a title</h4>\n<!--wwww:data-bool=true-->',
     },
     {
       title: 'options="attr" - test identifier',
